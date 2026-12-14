@@ -7,7 +7,9 @@ import (
 	"net/url"
 )
 
-// Commerce7 metadata-config data types. Commerce7 accepts a fixed set of dataType strings
+// Commerce7 metadata-config data types. Commerce7 accepts a fixed set of dataType strings.
+// There is no currency type: a Number shows as a plain number (9382.54). To show money as
+// currency, use String and send the formatted text ("$9,382.54").
 const (
 	MetaDataTypeNumber    = "Number"
 	MetaDataTypeString    = "String"
@@ -144,6 +146,9 @@ func DeleteMetaDataConfigById(objectId, objectType, tenant, c7AppAuthEncoded str
 	return nil
 }
 
+// PutMetaDataConfig updates a custom field's config. It can change the dataType of a field that
+// already holds values, for example Number to String. Commerce7 checks values against the field's
+// current type, so values in the new type are rejected (422, "must be a number") until the change is made.
 func PutMetaDataConfig(objectPayload *MetaDataConfigPut, objectType, objectId, tenant, c7AppAuthEncoded string, retryCount int, rl genericRateLimiter) (*MetaDataConfig, error) {
 
 	if !IsValidMetaDataConfigObjectType(objectType) {
