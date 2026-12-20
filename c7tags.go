@@ -35,7 +35,11 @@ type TagPayload_Create struct {
 }
 
 // allowed object types: "order" | "customer"
-// Pass in
+// Pass in rl or nil as required.
+//
+// Adding or removing a tag on an order fires the Order/Update webhook, once per change, but
+// does not change the order's updatedAt. Filtering or comparing orders by updatedAt misses
+// tag changes.
 func AddTagById(tenant string, auth string, tagId string, targetId string, targetObjType string, retryCount int, rl genericRateLimiter) error {
 
 	targetObjType = strings.ToLower(targetObjType)
@@ -69,6 +73,8 @@ func AddTagById(tenant string, auth string, tagId string, targetId string, targe
 
 // allowed object types: "order" | "customer"
 // Pass in rl or nil as required.
+//
+// On an order, fires the Order/Update webhook without changing updatedAt; see AddTagById.
 func RemoveTagById(tenant string, auth string, tagId string, targetId string, targetObjType string, retryCount int, rl genericRateLimiter) error {
 	if targetObjType != "order" && targetObjType != "customer" {
 		return errors.New("invalid object type for add tag. Must be either: order || customer")
