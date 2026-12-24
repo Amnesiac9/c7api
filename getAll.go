@@ -87,7 +87,7 @@ func GetAllContext[T any, W Paginator[T]](ctx context.Context, url string, baseQ
 	return &all, nil
 }
 
-// GetAllWithCursor takes no rate limiter, since Commerce7 has no rate limit on cursor requests.
+// Cursors do not require rate limiting for now
 func GetAllWithCursor[T any, W Cursornator[T]](url string, baseQueries map[string]string, reqBody *[]byte, tenant string, c7AppAuthEncoded string, retryCount int) (*[]T, error) {
 	return GetAllWithCursorContext[T, W](context.Background(), url, baseQueries, reqBody, tenant, c7AppAuthEncoded, retryCount)
 }

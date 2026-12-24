@@ -64,8 +64,8 @@ func GetCustomerById[T HasEmails](customerId string, tenant string, c7AppAuthEnc
 	return &c7Customer, nil
 }
 
-// GetCustomersWithCursor reads every customer matching queries. Commerce7 has no rate limit on
-// cursor requests, so rl isn't used.
+// GetCustomersWithCursor reads every customer matching queries. The rate limiter is optional:
+// Commerce7 has no rate limit on cursor requests, so pass nil unless you want one.
 func GetCustomersWithCursor[T HasEmails](tenant string, queries map[string]string, c7AppAuthEncoded string, retryCount int, rl genericRateLimiter) (*[]T, error) {
 
 	type CustomersCursor struct {
