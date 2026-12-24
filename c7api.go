@@ -131,15 +131,17 @@ func RequestContext(ctx context.Context, method string, url string, reqBody *[]b
 // Reads out the response body and returns the bytes.
 //
 // Min Retry Count: 0 | Max Retry Count: 10
+//
+// Cursor requests skip the rate limiter. See limiterFor.
 func RequestWithRetryAndRead(method string, url string, queries map[string]string, reqBody *[]byte, tenant string, c7AppAuthEncoded string, retryCount int, rl genericRateLimiter) (*[]byte, error) {
-	return requestWithRetryAndRead(context.Background(), method, url, queries, reqBody, tenant, c7AppAuthEncoded, retryCount, rl, nil)
+	return requestWithRetryAndRead(context.Background(), method, url, queries, reqBody, tenant, c7AppAuthEncoded, retryCount, limiterFor(method, queries, rl), nil)
 }
 
 // RequestWithRetryAndReadContext is RequestWithRetryAndRead with a
 // caller-supplied context. Cancelling ctx aborts the in-flight request and any
 // pending retry backoff, and returns ctx.Err().
 func RequestWithRetryAndReadContext(ctx context.Context, method string, url string, queries map[string]string, reqBody *[]byte, tenant string, c7AppAuthEncoded string, retryCount int, rl genericRateLimiter) (*[]byte, error) {
-	return requestWithRetryAndRead(ctx, method, url, queries, reqBody, tenant, c7AppAuthEncoded, retryCount, rl, nil)
+	return requestWithRetryAndRead(ctx, method, url, queries, reqBody, tenant, c7AppAuthEncoded, retryCount, limiterFor(method, queries, rl), nil)
 }
 
 // Returns the fulfillment ids if there is any fulfillments on a C7 order.
