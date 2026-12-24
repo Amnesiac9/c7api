@@ -131,6 +131,9 @@ func RequestContext(ctx context.Context, method string, url string, reqBody *[]b
 // Reads out the response body and returns the bytes.
 //
 // Min Retry Count: 0 | Max Retry Count: 10
+//
+// The rate limiter is optional. Commerce7 has no rate limit on requests with a cursor, so pass nil
+// for those: https://developer.commerce7.com/docs/commerce7-apis
 func RequestWithRetryAndRead(method string, url string, queries map[string]string, reqBody *[]byte, tenant string, c7AppAuthEncoded string, retryCount int, rl genericRateLimiter) (*[]byte, error) {
 	return requestWithRetryAndRead(context.Background(), method, url, queries, reqBody, tenant, c7AppAuthEncoded, retryCount, rl, nil)
 }

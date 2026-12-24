@@ -64,6 +64,10 @@ func GetCustomerById[T HasEmails](customerId string, tenant string, c7AppAuthEnc
 	return &c7Customer, nil
 }
 
+// GetCustomersWithCursor reads every customer matching queries.
+//
+// Commerce7 has no rate limit on requests with a cursor, so pass nil for the rate limiter:
+// https://developer.commerce7.com/docs/commerce7-apis
 func GetCustomersWithCursor[T HasEmails](tenant string, queries map[string]string, c7AppAuthEncoded string, retryCount int, rl genericRateLimiter) (*[]T, error) {
 
 	type CustomersCursor struct {
@@ -73,18 +77,20 @@ func GetCustomersWithCursor[T HasEmails](tenant string, queries map[string]strin
 
 	var c7Customers []T
 
-	cursor := "start"
-	reqUrl := Endpoints.Customer
-	if queries != nil {
-		queries["cursor"] = cursor
+	// Clone the queries so the caller's map isn't changed
+	pageQueries := make(map[string]string, len(queries)+1)
+	for k, v := range queries {
+		pageQueries[k] = v
 	}
 
+	cursor := "start"
+	reqUrl := Endpoints.Customer
+
 	// Loop until cursor ends
-	for {
-		if cursor == "" {
-			break
-		}
-		resp, err := RequestWithRetryAndRead("GET", reqUrl, queries, nil, tenant, c7AppAuthEncoded, retryCount, rl)
+	for cursor != "" {
+		pageQueries["cursor"] = cursor
+
+		resp, err := RequestWithRetryAndRead("GET", reqUrl, pageQueries, nil, tenant, c7AppAuthEncoded, retryCount, rl)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get customer from tenant: %w", err)
 		}
@@ -95,6 +101,11 @@ func GetCustomersWithCursor[T HasEmails](tenant string, queries map[string]strin
 		}
 
 		c7Customers = append(c7Customers, c7CustomerBatch.Customers...)
+
+		// if API returns the same cursor, avoid infinite loop
+		if c7CustomerBatch.Cursor == cursor {
+			break
+		}
 		cursor = c7CustomerBatch.Cursor
 	}
 
